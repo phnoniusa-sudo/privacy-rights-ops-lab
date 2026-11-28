@@ -14,10 +14,10 @@ A lab for individual-rights request (DSAR) and notice/consent preference workflo
 
 | Module | Role | Book |
 |---|---|---|
-| `schema.py` | Request types, classifier cues, verification levels, secure delivery methods, store kinds, evidence fields | 35.2, 35.5, 35.9, 35.10, 35.12 |
+| `schema.py` | Request types, classifier cues, verification levels, secure delivery methods, store kinds (incl. `memory`), retry policy defaults, residue probe methods, evidence fields | 35.2, 35.5, 35.9, 35.10, 35.12 |
 | `classify.py` | Plain-language request recognition | 35.2 |
 | `clock.py` | Matrix-based deadlines, business days, internal targets | 35.4, 35.8 |
-| `checks.py` | Ten workflow gates | 35.3-35.11, 34.6-34.11 |
+| `checks.py` | Twelve workflow gates (adds `downstream` and `ai_residue`) | 35.3-35.11, 34.6-34.11 |
 | `engine.py` | Runs, expectations, 35.13 metrics, 35.6 search plan, 35.12 evidence record | 35.6, 35.12, 35.13 |
 | `plugins.py` | Optional private-core hook | - |
 | `cli.py` | `rights-lab demo/run/clock/plan/record/classify/list/gates` | - |
