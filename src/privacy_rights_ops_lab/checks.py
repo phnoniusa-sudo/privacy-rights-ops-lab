@@ -12,11 +12,12 @@ from typing import Any, Callable
 from .classify import classify
 from .clock import parse_day
 from .common import Finding, Gate, blank, get_path
-from .schema import (ACCESS_CATEGORIES_LEVEL, AI_KINDS, INVALID_DENIAL_BASES, SECURE_DELIVERY, SENSITIVE_LEVEL,
-                     VERIFICATION_METHOD_LEVEL)
+from .schema import (ACCESS_CATEGORIES_LEVEL, AI_KINDS, DEFAULT_RETRY_POLICY, DOWNSTREAM_STATUSES, INVALID_DENIAL_BASES,
+                     RESIDUE_KINDS, RESIDUE_PROBE_METHODS, SECURE_DELIVERY, SENSITIVE_LEVEL, VERIFICATION_METHOD_LEVEL)
 
 DISCLOSE_OR_CHANGE = {"access", "portability", "correct", "delete"}
 SEARCH_TYPES = {"access", "portability", "correct", "delete"}
+PROPAGATION_TYPES = ("delete", "correct", "opt_out")
 
 
 def _f(gate: Gate, code: str, subject: str, msg: str, ref: str, sev: str = "medium") -> None:
@@ -180,25 +181,33 @@ def gate_decision(sc, ctx) -> Gate:
 
 
 # ---- G7 propagation -------------------------------------------------------
+def _targets(sc: dict[str, Any], r: dict[str, Any], systems: dict[str, Any]) -> list[str]:
+    """Systems a delete, correction or opt-out has to reach for this person."""
+    rtype = r.get("recorded_type")
+    recs = _records(sc, r)
+    if rtype == "delete":
+        return [s for s in recs if systems.get(s, {}).get("kind") != "suppression"]
+    if rtype == "correct":
+        return [s for s in recs if r.get("field") in systems.get(s, {}).get("fields", [])]
+    return [s for s in recs if "sale_share" in systems.get(s, {}).get("processes", [])]
+
+
+def _held(r: dict[str, Any]) -> set[Any]:
+    return {d.get("system") for d in (r.get("decision") or {}).get("denials", []) if d.get("basis") and d.get("basis") not in INVALID_DENIAL_BASES}
+
+
 def gate_propagation(sc, ctx) -> Gate:
     g = Gate("propagation", "Deletion, correction and opt-out reach every copy, verified", "35.9; 34.6")
     systems = ctx["systems"]
     for r in sc["requests"]:
         rtype = r.get("recorded_type")
         dec = r.get("decision") or {}
-        if rtype not in ("delete", "correct", "opt_out") or dec.get("outcome") not in ("fulfilled", "partial"):
+        if rtype not in PROPAGATION_TYPES or dec.get("outcome") not in ("fulfilled", "partial"):
             continue
         g.checked += 1
         acts = {a["system"]: a for a in r.get("actions", [])}
-        held = {d.get("system") for d in dec.get("denials", []) if d.get("basis") and d.get("basis") not in INVALID_DENIAL_BASES}
-        recs = _records(sc, r)
-        if rtype == "delete":
-            targets = [s for s in recs if systems.get(s, {}).get("kind") != "suppression"]
-        elif rtype == "correct":
-            fld = r.get("field")
-            targets = [s for s in recs if fld in systems.get(s, {}).get("fields", [])]
-        else:
-            targets = [s for s in recs if "sale_share" in systems.get(s, {}).get("processes", [])]
+        held = _held(r)
+        targets = _targets(sc, r, systems)
         pending = []
         for sid in targets:
             if sid in held:
@@ -210,6 +219,8 @@ def gate_propagation(sc, ctx) -> Gate:
             elif kind == "backup" and rtype == "delete":
                 if a.get("action") != "expire_by_cycle" or not a.get("isolated"):
                     _f(g, "PROP-BACKUP", f"{r['id']}:{sid}", "backup copy has no documented isolation and expiry through the normal cycle", "35.9", "medium")
+            elif a.get("status") in DOWNSTREAM_STATUSES:
+                continue  # unreachable system: retry, fallback and "not complete" are audited by the downstream gate
             elif a.get("status") != "confirmed":
                 pending.append(sid)
                 _f(g, "PROP-UNVERIFIED", f"{r['id']}:{sid}", f"{rtype} at {systems.get(sid, {}).get('name', sid)} is {a.get('status')}, not confirmed", "35.9", "medium")
@@ -219,6 +230,110 @@ def gate_propagation(sc, ctx) -> Gate:
             sup = [s for s, sy in systems.items() if sy.get("kind") == "suppression"]
             if sup and not any(s in acts for s in sup):
                 _f(g, "PROP-SUPPRESSION", r["id"], "no limited suppression record kept, so re-collection or renewed processing isn't prevented", "35.9; 34.11", "medium")
+    return g
+
+
+# ---- G7b downstream unavailable ---------------------------------------------
+def retry_policy(sc: dict[str, Any], system: dict[str, Any]) -> dict[str, Any]:
+    """Lab default, overridden by the scenario's ``retry_policy``, then by the system's own."""
+    pol = dict(DEFAULT_RETRY_POLICY)
+    pol.update(sc.get("retry_policy") or {})
+    pol.update(system.get("retry_policy") or {})
+    return pol
+
+
+def gate_downstream(sc, ctx) -> Gate:
+    g = Gate("downstream", "Unreachable downstream systems are retried on a schedule, then escalated; the request never reads as complete", "35.9; 34.6")
+    systems = ctx["systems"]
+    for r in sc["requests"]:
+        rtype = r.get("recorded_type")
+        dec = r.get("decision") or {}
+        if rtype not in PROPAGATION_TYPES or not (r.get("actions") or dec.get("outcome") in ("fulfilled", "partial")):
+            continue
+        g.checked += 1
+        open_systems = []
+        for a in r.get("actions", []):
+            if a.get("status") not in DOWNSTREAM_STATUSES:
+                continue
+            sid = a["system"]
+            open_systems.append(sid)
+            subj = f"{r['id']}:{sid}"
+            name = systems.get(sid, {}).get("name", sid)
+            pol = retry_policy(sc, systems.get(sid, {}))
+            attempts = a.get("attempts") or []
+            if not attempts:
+                _f(g, "DOWN-NO-RETRY", subj, f"{name} is {a['status']} but no retry attempt is logged", "35.9; 34.6", "high")
+            if any(blank(t.get("at")) or blank(t.get("outcome")) for t in attempts):
+                _f(g, "DOWN-LOG-INCOMPLETE", subj, f"an attempt at {name} is missing its timestamp or outcome", "35.12", "low")
+            exhausted = len(attempts) >= int(pol["max_attempts"])
+            fb = a.get("fallback") or {}
+            if exhausted or a["status"] == "escalated":
+                if fb.get("type") not in pol["fallback_types"] or blank(fb.get("owner")) or blank(fb.get("at")):
+                    why = "after the retry limit was reached" if exhausted else "marked escalated"
+                    _f(g, "DOWN-NO-FALLBACK", subj, f"{name} {why} with no defined fallback (type, named owner and date)", "35.9; 34.6", "high")
+                elif rtype in pol["hold_required_for"] and not fb.get("hold"):
+                    _f(g, "DOWN-NO-HOLD", subj, f"fallback for {name} has no suppression hold, so the person's data could be reprocessed while it is unreachable", "35.9; 34.11", "medium")
+            elif attempts:
+                nxt = attempts[-1].get("next_retry_at")
+                if blank(nxt) or parse_day(nxt) < parse_day(sc["as_of"]):
+                    _f(g, "DOWN-STALLED", subj, f"{name} has retries left but no upcoming retry is scheduled", "34.6", "medium")
+        if open_systems:
+            if dec.get("outcome") == "fulfilled":
+                _f(g, "DOWN-FALSE-FULFILLED", r["id"], f"request marked fulfilled while {', '.join(open_systems)} unreachable; it should stay partial", "35.9; 35.10", "high")
+            if dec.get("reported_complete"):
+                _f(g, "DOWN-FALSE-COMPLETE", r["id"], f"person told the request was complete while {', '.join(open_systems)} unreachable", "35.9; 35.10", "high")
+            if blank(r.get("limitations")):
+                _f(g, "DOWN-NO-LIMITATION", r["id"], "the unreachable system isn't recorded as an unresolved limitation", "35.12", "low")
+    return g
+
+
+# ---- G7c AI residue ---------------------------------------------------------
+def residue_state(kind: str, probes: list[dict[str, Any]] | None, action: dict[str, Any] | None) -> tuple[dict[str, Any] | None, str | None]:
+    """Judge the post-request probes of one store: the latest probe decides.  Returns (probe, finding code) or (probe, None) when clean."""
+    if not probes:
+        return None, "RESIDUE-NOT-PROBED"
+    p = sorted(probes, key=lambda x: str(x.get("at")))[-1]
+    if blank(p.get("at")) or p.get("method") not in RESIDUE_PROBE_METHODS.get(kind, ()):
+        return p, "RESIDUE-EVIDENCE"
+    done = (action or {}).get("completed")
+    if done and parse_day(p["at"]) < parse_day(done):
+        return p, "RESIDUE-STALE"
+    if p.get("result") == "residue_found":
+        return p, "RESIDUE-FOUND"
+    if p.get("result") != "clear":
+        return p, "RESIDUE-INCONCLUSIVE"
+    return p, None
+
+
+def gate_ai_residue(sc, ctx) -> Gate:
+    g = Gate("ai_residue", "After the request, AI stores and caches are re-checked for the person's data, with evidence per store", "35.9; 35.14")
+    systems = ctx["systems"]
+    for r in sc["requests"]:
+        if r.get("recorded_type") not in PROPAGATION_TYPES or (r.get("decision") or {}).get("outcome") != "fulfilled":
+            continue
+        g.checked += 1
+        probes: dict[Any, list[dict[str, Any]]] = {}
+        for p in r.get("residue_probes", []):
+            probes.setdefault(p.get("system"), []).append(p)
+        acts = {a["system"]: a for a in r.get("actions", [])}
+        held = _held(r)
+        for sid in _targets(sc, r, systems):
+            kind = systems.get(sid, {}).get("kind")
+            if kind not in RESIDUE_KINDS or sid in held:
+                continue
+            subj = f"{r['id']}:{sid}"
+            name = systems.get(sid, {}).get("name", sid)
+            p, code = residue_state(kind, probes.get(sid), acts.get(sid))
+            if code == "RESIDUE-NOT-PROBED":
+                _f(g, code, subj, f"{name} ({kind}) was acted on but never re-checked for this person's data after the request", "35.9; 35.14", "high")
+            elif code == "RESIDUE-EVIDENCE":
+                _f(g, code, subj, f"probe of {name} needs a timestamp and a method recognized for a {kind} store", "35.12", "medium")
+            elif code == "RESIDUE-STALE":
+                _f(g, code, subj, f"probe of {name} ({p['at']}) predates the action's completion ({acts[sid]['completed']})", "35.9", "medium")
+            elif code == "RESIDUE-FOUND":
+                _f(g, code, subj, f"{name} still returned this person's data after the request ({p.get('method')})", "35.9; 35.14", "high")
+            elif code == "RESIDUE-INCONCLUSIVE":
+                _f(g, code, subj, f"probe of {name} returned {p.get('result') or 'no result'}; re-run it before calling the request fulfilled", "35.9", "medium")
     return g
 
 
@@ -285,5 +400,5 @@ def gate_preferences(sc, ctx) -> Gate:
 
 GATES: list[Callable[[dict[str, Any], dict[str, Any]], Gate]] = [
     gate_intake, gate_classification, gate_deadlines, gate_verification, gate_search,
-    gate_decision, gate_propagation, gate_delivery, gate_appeals, gate_preferences,
+    gate_decision, gate_propagation, gate_downstream, gate_ai_residue, gate_delivery, gate_appeals, gate_preferences,
 ]

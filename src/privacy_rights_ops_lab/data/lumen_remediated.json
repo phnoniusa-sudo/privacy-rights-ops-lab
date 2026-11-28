@@ -81,7 +81,25 @@
     "system": "ad_partner",
     "status": "completed",
     "retried": true
-   }
+   },
+   "requests.3.residue_probes": [
+    {
+     "system": "retrieval",
+     "method": "identifier_lookup",
+     "at": "2026-10-29T14:00",
+     "result": "clear",
+     "evidence": "retrieval index queried by account ID and email after the correction; no record carries the old address"
+    }
+   ],
+   "requests.4.residue_probes": [
+    {
+     "system": "ai_prompts",
+     "method": "identifier_lookup",
+     "at": "2026-10-21T10:15",
+     "result": "clear",
+     "evidence": "prompt log searched by account ID and email after the vendor confirmation"
+    }
+   ]
   },
   "append": {
    "requests.2.actions": [
@@ -103,7 +121,8 @@
      "system": "ai_prompts",
      "action": "delete",
      "status": "confirmed",
-     "evidence": "vendor deletion confirmation 2026-10-20"
+     "evidence": "vendor deletion confirmation 2026-10-20",
+     "completed": "2026-10-20"
     }
    ]
   }
@@ -120,7 +139,9 @@
    "propagation": "PASS",
    "delivery": "PASS",
    "appeals": "PASS",
-   "preferences": "PASS"
+   "preferences": "PASS",
+   "downstream": "PASS",
+   "ai_residue": "PASS"
   },
   "findings": []
  }

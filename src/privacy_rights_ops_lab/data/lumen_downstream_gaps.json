@@ -1,0 +1,597 @@
+{
+ "extends": "lumen_downstream_handled",
+ "id": "lumen_downstream_gaps",
+ "title": "Lumen rights desk, unreachable downstream systems and AI residue handled badly (synthetic)",
+ "patch": {
+  "set": {
+   "requests.6": {
+    "id": "R7",
+    "received": "2026-10-26T10:00",
+    "timezone": "America/Los_Angeles",
+    "channel": "web_form",
+    "jurisdiction": "US-CA",
+    "text": "Please delete my account and anything the assistant remembers about me.",
+    "recorded_type": "delete",
+    "requester": {
+     "type": "self",
+     "subject": "P7"
+    },
+    "intake": {
+     "owner": "privacy-ops",
+     "deadline_recorded": {
+      "ack": "2026-11-09",
+      "response": "2026-12-10"
+     }
+    },
+    "acknowledged": "2026-10-27",
+    "verification": {
+     "method": "account_login",
+     "outcome": "verified"
+    },
+    "search": {
+     "identifiers_used": [
+      "tariq.nasser@example.com",
+      "A-1007"
+     ],
+     "systems_searched": [
+      "crm",
+      "tickets",
+      "ai_prompts",
+      "retrieval",
+      "agent_memory",
+      "response_cache",
+      "embeddings",
+      "ad_partner"
+     ],
+     "vendors_contacted": [
+      {
+       "system": "ai_prompts",
+       "sent": "2026-10-30"
+      },
+      {
+       "system": "embeddings",
+       "sent": "2026-10-30"
+      },
+      {
+       "system": "ad_partner",
+       "sent": "2026-10-30"
+      }
+     ],
+     "match_rule": "account_and_email"
+    },
+    "decision": {
+     "outcome": "fulfilled",
+     "decided_by": "analyst-lee",
+     "reported_complete": true,
+     "denials": []
+    },
+    "actions": [
+     {
+      "system": "crm",
+      "action": "delete",
+      "status": "confirmed",
+      "completed": "2026-11-02"
+     },
+     {
+      "system": "tickets",
+      "action": "delete",
+      "status": "confirmed",
+      "completed": "2026-11-02"
+     },
+     {
+      "system": "ai_prompts",
+      "action": "delete",
+      "status": "confirmed",
+      "completed": "2026-11-03",
+      "evidence": "vendor deletion confirmation 2026-11-03"
+     },
+     {
+      "system": "retrieval",
+      "action": "delete",
+      "status": "confirmed",
+      "completed": "2026-11-03"
+     },
+     {
+      "system": "agent_memory",
+      "action": "delete",
+      "status": "confirmed",
+      "completed": "2026-11-03"
+     },
+     {
+      "system": "response_cache",
+      "action": "delete",
+      "status": "confirmed",
+      "completed": "2026-11-03"
+     },
+     {
+      "system": "embeddings",
+      "action": "delete",
+      "status": "confirmed",
+      "completed": "2026-11-04"
+     },
+     {
+      "system": "ad_partner",
+      "action": "delete",
+      "status": "unavailable"
+     },
+     {
+      "system": "suppression",
+      "action": "suppress",
+      "status": "confirmed"
+     }
+    ],
+    "residue_probes": [
+     {
+      "system": "ai_prompts",
+      "method": "identifier_lookup",
+      "at": "2026-11-04T10:00",
+      "result": "clear",
+      "evidence": "prompt log searched by account ID and email"
+     },
+     {
+      "system": "retrieval",
+      "method": "identifier_lookup",
+      "at": "2026-11-04T10:05",
+      "result": "clear",
+      "evidence": ""
+     },
+     {
+      "system": "response_cache",
+      "method": "cache_key_lookup",
+      "at": "2026-11-04T10:15",
+      "result": "residue_found",
+      "evidence": "a cached answer still quoted the person's address"
+     },
+     {
+      "system": "embeddings",
+      "method": "vector_neighbor_check",
+      "at": "2026-11-05T09:00",
+      "result": "clear",
+      "evidence": "neighbor query for the person's former ticket text returned no match"
+     }
+    ],
+    "delivery": {
+     "date": "2026-11-06",
+     "method": "secure_portal",
+     "content_version": "v1"
+    }
+   },
+   "requests.7": {
+    "id": "R8",
+    "received": "2026-10-28T13:20",
+    "timezone": "America/Los_Angeles",
+    "channel": "web_form",
+    "jurisdiction": "US-CA",
+    "text": "Delete my data, including anything your chat assistant stored.",
+    "recorded_type": "delete",
+    "requester": {
+     "type": "self",
+     "subject": "P8"
+    },
+    "intake": {
+     "owner": "privacy-ops",
+     "deadline_recorded": {
+      "ack": "2026-11-11",
+      "response": "2026-12-12"
+     }
+    },
+    "acknowledged": "2026-10-29",
+    "verification": {
+     "method": "account_login",
+     "outcome": "verified"
+    },
+    "search": {
+     "identifiers_used": [
+      "dana.whitfield@example.com",
+      "A-1008"
+     ],
+     "systems_searched": [
+      "crm",
+      "tickets",
+      "ai_prompts",
+      "agent_memory",
+      "response_cache",
+      "embeddings"
+     ],
+     "vendors_contacted": [
+      {
+       "system": "ai_prompts",
+       "sent": "2026-10-30"
+      },
+      {
+       "system": "embeddings",
+       "sent": "2026-10-30"
+      }
+     ],
+     "match_rule": "account_and_email"
+    },
+    "decision": {
+     "outcome": "partial",
+     "decided_by": "analyst-lee",
+     "denials": []
+    },
+    "actions": [
+     {
+      "system": "crm",
+      "action": "delete",
+      "status": "confirmed",
+      "completed": "2026-11-02"
+     },
+     {
+      "system": "tickets",
+      "action": "delete",
+      "status": "confirmed",
+      "completed": "2026-11-02"
+     },
+     {
+      "system": "ai_prompts",
+      "action": "delete",
+      "status": "confirmed",
+      "completed": "2026-11-03"
+     },
+     {
+      "system": "agent_memory",
+      "action": "delete",
+      "status": "confirmed",
+      "completed": "2026-11-03"
+     },
+     {
+      "system": "response_cache",
+      "action": "delete",
+      "status": "confirmed",
+      "completed": "2026-11-03T15:00"
+     },
+     {
+      "system": "embeddings",
+      "action": "delete",
+      "status": "retrying",
+      "attempts": [
+       {
+        "n": 1,
+        "at": "2026-11-02T09:00",
+        "outcome": "unavailable",
+        "next_retry_at": "2026-11-02T13:00"
+       },
+       {
+        "n": 2,
+        "outcome": "unavailable"
+       },
+       {
+        "n": 3,
+        "at": "2026-11-03T09:00",
+        "outcome": "unavailable"
+       }
+      ]
+     },
+     {
+      "system": "suppression",
+      "action": "suppress",
+      "status": "confirmed"
+     }
+    ],
+    "residue_probes": [
+     {
+      "system": "ai_prompts",
+      "method": "identifier_lookup",
+      "at": "2026-11-03T10:00",
+      "result": "clear",
+      "evidence": ""
+     },
+     {
+      "system": "agent_memory",
+      "method": "memory_recall_check",
+      "at": "2026-11-03T10:05",
+      "result": "clear",
+      "evidence": ""
+     },
+     {
+      "system": "response_cache",
+      "method": "cache_key_lookup",
+      "at": "2026-11-03T10:10",
+      "result": "residue_found",
+      "evidence": "a cached answer still quoted the old address"
+     },
+     {
+      "system": "response_cache",
+      "method": "cache_key_lookup",
+      "at": "2026-11-03T16:00",
+      "result": "clear",
+      "evidence": "cache purged for the person's keys, then re-probed"
+     }
+    ],
+    "delivery": {
+     "date": "2026-11-04",
+     "method": "secure_portal",
+     "content_version": "v1"
+    },
+    "limitations": "Embedding store did not answer; retries in progress."
+   },
+   "people.P9": {
+    "name": "Imani Okafor-Test",
+    "identifiers": {
+     "email": [
+      "imani.okafor@example.com"
+     ],
+     "account_id": "A-1009"
+    },
+    "records": [
+     "crm",
+     "ai_prompts",
+     "ad_partner"
+    ]
+   },
+   "people.P10": {
+    "name": "Jonas Lindqvist-Test",
+    "identifiers": {
+     "email": [
+      "jonas.lindqvist@example.com"
+     ],
+     "account_id": "A-1010"
+    },
+    "records": [
+     "crm",
+     "response_cache",
+     "agent_memory",
+     "embeddings"
+    ]
+   }
+  },
+  "append": {
+   "requests": [
+    {
+     "id": "R9",
+     "received": "2026-10-29T11:00",
+     "timezone": "America/Los_Angeles",
+     "channel": "web_form",
+     "jurisdiction": "US-CA",
+     "text": "Please erase my account and what your assistant logged.",
+     "recorded_type": "delete",
+     "requester": {
+      "type": "self",
+      "subject": "P9"
+     },
+     "intake": {
+      "owner": "privacy-ops",
+      "deadline_recorded": {
+       "ack": "2026-11-12",
+       "response": "2026-12-13"
+      }
+     },
+     "acknowledged": "2026-10-30",
+     "verification": {
+      "method": "account_login",
+      "outcome": "verified"
+     },
+     "search": {
+      "identifiers_used": [
+       "imani.okafor@example.com",
+       "A-1009"
+      ],
+      "systems_searched": [
+       "crm",
+       "ai_prompts",
+       "ad_partner"
+      ],
+      "vendors_contacted": [
+       {
+        "system": "ai_prompts",
+        "sent": "2026-10-30"
+       },
+       {
+        "system": "ad_partner",
+        "sent": "2026-10-30"
+       }
+      ],
+      "match_rule": "account_and_email"
+     },
+     "decision": {
+      "outcome": "partial",
+      "decided_by": "analyst-lee",
+      "denials": []
+     },
+     "actions": [
+      {
+       "system": "crm",
+       "action": "delete",
+       "status": "confirmed",
+       "completed": "2026-11-02"
+      },
+      {
+       "system": "ai_prompts",
+       "action": "delete",
+       "status": "unavailable",
+       "attempts": [
+        {
+         "n": 1,
+         "at": "2026-11-02T09:00",
+         "outcome": "unavailable"
+        }
+       ]
+      },
+      {
+       "system": "ad_partner",
+       "action": "delete",
+       "status": "escalated",
+       "attempts": [
+        {
+         "n": 1,
+         "at": "2026-11-03T09:00",
+         "outcome": "unavailable",
+         "next_retry_at": "2026-11-03T10:00"
+        },
+        {
+         "n": 2,
+         "at": "2026-11-03T10:00",
+         "outcome": "unavailable",
+         "next_retry_at": "2026-11-03T14:00"
+        },
+        {
+         "n": 3,
+         "at": "2026-11-03T14:00",
+         "outcome": "unavailable"
+        }
+       ],
+       "fallback": {
+        "type": "escalate_owner",
+        "owner": "privacy-lead-sam",
+        "at": "2026-11-04T09:00",
+        "hold": false
+       }
+      },
+      {
+       "system": "suppression",
+       "action": "suppress",
+       "status": "confirmed"
+      }
+     ],
+     "limitations": "Two downstream systems unreachable; see action log.",
+     "delivery": {
+      "date": "2026-11-09",
+      "method": "secure_portal",
+      "content_version": "v1"
+     }
+    },
+    {
+     "id": "R10",
+     "received": "2026-10-30T09:30",
+     "timezone": "America/Los_Angeles",
+     "channel": "web_form",
+     "jurisdiction": "US-CA",
+     "text": "Delete everything, including what the assistant remembers.",
+     "recorded_type": "delete",
+     "requester": {
+      "type": "self",
+      "subject": "P10"
+     },
+     "intake": {
+      "owner": "privacy-ops",
+      "deadline_recorded": {
+       "ack": "2026-11-13",
+       "response": "2026-12-14"
+      }
+     },
+     "acknowledged": "2026-10-31",
+     "verification": {
+      "method": "account_login",
+      "outcome": "verified"
+     },
+     "search": {
+      "identifiers_used": [
+       "jonas.lindqvist@example.com",
+       "A-1010"
+      ],
+      "systems_searched": [
+       "crm",
+       "response_cache",
+       "agent_memory",
+       "embeddings"
+      ],
+      "vendors_contacted": [
+       {
+        "system": "embeddings",
+        "sent": "2026-10-30"
+       }
+      ],
+      "match_rule": "account_and_email"
+     },
+     "decision": {
+      "outcome": "fulfilled",
+      "decided_by": "analyst-lee",
+      "denials": []
+     },
+     "actions": [
+      {
+       "system": "crm",
+       "action": "delete",
+       "status": "confirmed",
+       "completed": "2026-11-02"
+      },
+      {
+       "system": "response_cache",
+       "action": "delete",
+       "status": "confirmed",
+       "completed": "2026-11-05"
+      },
+      {
+       "system": "agent_memory",
+       "action": "delete",
+       "status": "confirmed",
+       "completed": "2026-11-05"
+      },
+      {
+       "system": "embeddings",
+       "action": "delete",
+       "status": "confirmed",
+       "completed": "2026-11-05"
+      },
+      {
+       "system": "suppression",
+       "action": "suppress",
+       "status": "confirmed"
+      }
+     ],
+     "residue_probes": [
+      {
+       "system": "response_cache",
+       "method": "memory_recall_check",
+       "at": "2026-11-06T09:00",
+       "result": "clear",
+       "evidence": ""
+      },
+      {
+       "system": "agent_memory",
+       "method": "memory_recall_check",
+       "at": "2026-11-04T09:00",
+       "result": "clear",
+       "evidence": ""
+      },
+      {
+       "system": "embeddings",
+       "method": "vector_neighbor_check",
+       "at": "2026-11-06T09:10",
+       "result": "timeout",
+       "evidence": "vector store timed out"
+      }
+     ],
+     "delivery": {
+      "date": "2026-11-10",
+      "method": "secure_portal",
+      "content_version": "v1"
+     }
+    }
+   ]
+  }
+ },
+ "expect": {
+  "verdict": "WORKFLOW GAPS",
+  "gates": {
+   "intake": "PASS",
+   "classification": "PASS",
+   "deadlines": "PASS",
+   "verification": "PASS",
+   "search": "PASS",
+   "decision": "PASS",
+   "propagation": "PASS",
+   "downstream": "FAIL",
+   "ai_residue": "FAIL",
+   "delivery": "PASS",
+   "appeals": "PASS",
+   "preferences": "PASS"
+  },
+  "findings": [
+   "DOWN-NO-RETRY@R7:ad_partner",
+   "DOWN-FALSE-FULFILLED@R7",
+   "DOWN-FALSE-COMPLETE@R7",
+   "DOWN-NO-LIMITATION@R7",
+   "RESIDUE-NOT-PROBED@R7:agent_memory",
+   "RESIDUE-FOUND@R7:response_cache",
+   "DOWN-NO-FALLBACK@R8:embeddings",
+   "DOWN-LOG-INCOMPLETE@R8:embeddings",
+   "DOWN-STALLED@R9:ai_prompts",
+   "DOWN-NO-HOLD@R9:ad_partner",
+   "RESIDUE-EVIDENCE@R10:response_cache",
+   "RESIDUE-STALE@R10:agent_memory",
+   "RESIDUE-INCONCLUSIVE@R10:embeddings"
+  ]
+ }
+}

@@ -14,6 +14,7 @@ from .common import DISCLAIMER, LabError, list_scenarios, load_scenario
 from .engine import evidence_record, run_scenario, search_plan
 
 DEMO_SCENARIOS = ["lumen_baseline", "lumen_remediated"]
+DOWNSTREAM_SCENARIOS = ["lumen_downstream_handled", "lumen_downstream_gaps"]
 DEMO_PHRASES = [
     "Please stop selling or sharing my information with advertisers.",
     "Can I get a copy of what you have on me?",
@@ -38,6 +39,8 @@ def _print_report(r: dict[str, Any], out=None) -> None:
     w(f"Metrics (35.13): {m['requests']} requests, {m['closed']} answered; on time {m['on_time_pct']}%;"
       f" median {m['median_days_to_response']} days to response; denial/partial {m['denial_or_partial_pct']}%;"
       f" propagation verified {m['propagation_verified_pct']}%; systems missed in search: {m['systems_missed_in_search'] or 'none'}")
+    w(f"Downstream and AI residue: {m['downstream_unreachable_actions']} actions hit an unreachable system ({m['downstream_escalated']} escalated);"
+      f" AI stores with a clear post-request probe: {m['ai_residue_probed_clear_pct']}%")
     if r.get("triage"):
         w(f"Core triage: {r['triage'].get('summary', '')}")
     if r["expectations"]:
@@ -79,6 +82,16 @@ def cmd_demo(args) -> int:
     for r in reports:
         _print_report(r)
     ok = all(r["expectations_met"] for r in reports)
+    down = [run_scenario(load_scenario(n), use_core=not args.no_core) for n in DOWNSTREAM_SCENARIOS]
+    print("Walkthrough 4 - unreachable downstream systems and post-request AI residue probes (35.9, 35.14, 34.6):")
+    for r in down:
+        codes = sorted({f["code"] for f in r["findings"]})
+        print(f"  {r['scenario']:<26} {r['assessment']['verdict']:<15} downstream: {next(g['status'] for g in r['gates'] if g['id'] == 'downstream')}, "
+              f"ai_residue: {next(g['status'] for g in r['gates'] if g['id'] == 'ai_residue')}; findings: {', '.join(codes) or 'none'}")
+        if args.verbose:
+            _print_report(r)
+    print()
+    ok = ok and all(r["expectations_met"] for r in down)
     b, f = reports
     print("Summary:")
     print(f"  baseline   -> {b['assessment']['verdict']:<16} ({len(b['findings'])} findings, all planted gaps detected: {b['expectations_met']})")
@@ -150,7 +163,8 @@ def build_parser() -> argparse.ArgumentParser:
     p = argparse.ArgumentParser(prog="rights-lab", description="Individual-rights operations lab (educational; not legal advice)")
     p.add_argument("--no-core", action="store_true", help="ignore the private core plug-in even if installed")
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("demo", help="audit the baseline and remediated rights desk")
+    d = sub.add_parser("demo", help="audit the baseline and remediated rights desk, then the downstream-unavailable and AI-residue scenarios")
+    d.add_argument("--verbose", action="store_true", help="print the full gate report for the downstream scenarios too")
     r = sub.add_parser("run", help="run all gates on a scenario name or JSON path")
     r.add_argument("scenario")
     r.add_argument("--json", action="store_true")

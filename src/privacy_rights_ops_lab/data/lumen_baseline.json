@@ -843,7 +843,9 @@
    "propagation": "FAIL",
    "delivery": "FAIL",
    "appeals": "FAIL",
-   "preferences": "FAIL"
+   "preferences": "FAIL",
+   "downstream": "PASS",
+   "ai_residue": "FAIL"
   },
   "findings": [
    "SEARCH-MISSED@R1:ai_prompts",
@@ -866,7 +868,8 @@
    "PREF-NOT-APPLIED@S1:ad_partner",
    "PREF-OVERCOLLECT@S1",
    "PREF-CONFLICT@P2",
-   "PREF-SYNC@E1:ad_partner"
+   "PREF-SYNC@E1:ad_partner",
+   "RESIDUE-NOT-PROBED@R4:retrieval"
   ]
  }
 }

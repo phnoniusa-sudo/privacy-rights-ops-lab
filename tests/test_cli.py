@@ -10,6 +10,15 @@ def test_demo_passes_and_prints_disclaimer(capsys):
     out = capsys.readouterr().out
     assert "DEMO PASS" in out and "Not legal advice" in out and "not legal advice" in out
     assert "WORKFLOW GAPS" in out and "WORKFLOW SOUND" in out
+    assert "lumen_downstream_gaps" in out and "DOWN-NO-FALLBACK" in out and "RESIDUE-FOUND" in out
+
+
+def test_downstream_scenarios_are_bundled_and_run(capsys):
+    assert main(["list"]) == 0
+    out = capsys.readouterr().out
+    assert "lumen_downstream_handled" in out and "lumen_downstream_gaps" in out
+    assert main(["run", "lumen_downstream_gaps"]) == 0
+    assert "DOWN-NO-RETRY" in capsys.readouterr().out
 
 
 def test_run_json_and_out(tmp_path, capsys):

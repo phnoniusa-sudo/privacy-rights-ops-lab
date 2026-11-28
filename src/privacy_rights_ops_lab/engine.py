@@ -7,11 +7,11 @@ from datetime import date
 from statistics import median
 from typing import Any
 
-from .checks import GATES, SEARCH_TYPES
+from .checks import GATES, SEARCH_TYPES, residue_state
 from .clock import deadlines, parse_day
 from .common import DISCLAIMER, PASS, LabError, blank, get_path
 from .plugins import load_core
-from .schema import EVIDENCE_FIELDS, REQUIRED_LEVEL
+from .schema import AI_KINDS, DOWNSTREAM_STATUSES, EVIDENCE_FIELDS, REQUIRED_LEVEL, RESIDUE_KINDS
 
 
 def default_assess(report: dict[str, Any]) -> dict[str, Any]:
@@ -48,6 +48,9 @@ def validate(sc: dict[str, Any]) -> None:
     if len(rids) != len(set(rids)) or None in rids:
         raise LabError("request ids must be present and unique")
     sids = {s.get("id") for s in sc["systems"]}
+    for where, pol in [("scenario", sc.get("retry_policy"))] + [(f"system {s.get('id')}", s.get("retry_policy")) for s in sc["systems"]]:
+        if pol and (not isinstance(pol.get("max_attempts", 1), int) or pol.get("max_attempts", 1) < 1):
+            raise LabError(f"{where}: retry_policy.max_attempts must be a whole number of at least 1")
     for pid, p in sc["people"].items():
         bad = [s for s in p.get("records", []) if s not in sids]
         if bad:
@@ -109,6 +112,23 @@ def metrics(sc: dict[str, Any], ctx: dict[str, Any], findings: list[dict[str, An
                 vendor_days.append((parse_day(v["responded"]) - parse_day(v["sent"])).days)
     prop_total = sum(1 for r in reqs for _ in r.get("actions", []))
     prop_ok = sum(1 for r in reqs for a in r.get("actions", []) if a.get("status") in ("confirmed", "scheduled"))
+    # downstream-unavailable path: actions that hit an unreachable system, and how many were escalated to the fallback
+    unreachable = [a for r in reqs for a in r.get("actions", []) if a.get("status") in DOWNSTREAM_STATUSES
+                   or any(t.get("outcome") == "unavailable" for t in a.get("attempts") or [])]
+    # AI residue: AI stores and caches acted on in fulfilled requests, and how many have a clear post-request probe
+    res_total = res_clear = 0
+    for r in reqs:
+        if (r.get("decision") or {}).get("outcome") != "fulfilled":
+            continue
+        probes: dict[Any, list[dict[str, Any]]] = {}
+        for p in r.get("residue_probes", []):
+            probes.setdefault(p.get("system"), []).append(p)
+        acts = {a["system"]: a for a in r.get("actions", [])}
+        for sid, a in acts.items():
+            kind = ctx["systems"].get(sid, {}).get("kind")
+            if kind in RESIDUE_KINDS:
+                res_total += 1
+                res_clear += residue_state(kind, probes.get(sid), a)[1] is None
     return {
         "requests": len(reqs),
         "by_type": dict(Counter(r.get("recorded_type") for r in reqs)),
@@ -123,6 +143,9 @@ def metrics(sc: dict[str, Any], ctx: dict[str, Any], findings: list[dict[str, An
         "median_vendor_response_days": median(vendor_days) if vendor_days else None,
         "propagation_verified_pct": round(100 * prop_ok / prop_total, 1) if prop_total else None,
         "systems_missed_in_search": dict(missed),
+        "downstream_unreachable_actions": len(unreachable),
+        "downstream_escalated": sum(1 for a in unreachable if a.get("status") == "escalated"),
+        "ai_residue_probed_clear_pct": round(100 * res_clear / res_total, 1) if res_total else None,
     }
 
 
@@ -139,7 +162,7 @@ def search_plan(sc: dict[str, Any], request_id: str) -> dict[str, Any]:
         if s.get("kind") == "suppression":
             continue
         rows.append({"system": sid, "name": s.get("name"), "kind": s.get("kind"), "vendor": s.get("vendor") or "",
-                     "ai": s.get("kind") in ("ai_prompt_log", "ai_output", "embedding", "index")})
+                     "ai": s.get("kind") in AI_KINDS})
     idents = [v for vals in person.get("identifiers", {}).values() for v in (vals if isinstance(vals, list) else [vals])]
     return {"request": request_id, "type": req.get("recorded_type"),
             "search_needed": req.get("recorded_type") in SEARCH_TYPES, "identifiers": idents, "systems": rows}
@@ -167,7 +190,9 @@ def evidence_record(sc: dict[str, Any], request_id: str) -> str:
         elif path == "search.systems_searched" and v is not None:
             v = ", ".join(v)
         elif path == "actions" and v:
-            v = "; ".join(f"{a['system']}: {a['action']} ({a.get('status')})" for a in v)
+            v = "; ".join(f"{a['system']}: {a['action']} ({a.get('status')}{', ' + str(len(a['attempts'])) + ' attempts' if a.get('attempts') else ''})" for a in v)
+        elif path == "residue_probes" and v:
+            v = "; ".join(f"{p.get('system')}: {p.get('result')} via {p.get('method')} at {p.get('at')}" for p in v)
         lines.append(f"| {label} | {'_(none recorded)_' if blank(v) else str(v).replace('|', '/')} |")
     lines += ["", "_Deadlines, exceptions and verification rules vary by law; check current primary authority._", ""]
     return "\n".join(lines)

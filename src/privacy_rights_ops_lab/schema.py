@@ -40,16 +40,41 @@ INVALID_DENIAL_BASES = {"vendor_holds_data", "inconvenient", "technically_diffic
 SECURE_DELIVERY = {"secure_portal", "verified_email_encrypted", "account_download", "postal_mail_verified_address"}
 
 # 35.9 deletion distinguishes these kinds of stores
-STORE_KINDS = ("primary", "derived", "cache", "index", "ai_prompt_log", "ai_output", "embedding", "analytics",
+STORE_KINDS = ("primary", "derived", "cache", "index", "ai_prompt_log", "ai_output", "embedding", "memory", "analytics",
                "vendor", "backup", "archive", "suppression")
-AI_KINDS = {"ai_prompt_log", "ai_output", "embedding", "index"}
+AI_KINDS = {"ai_prompt_log", "ai_output", "embedding", "index", "memory"}
+
+# 35.9 + 35.14: after a delete, correction or opt-out, AI stores and the caches in front of them are re-checked
+# for the person's data.  A cache is probed even though it isn't an AI store by itself, because AI answers are cached.
+RESIDUE_KINDS = AI_KINDS | {"cache"}
+RESIDUE_RESULTS = ("clear", "residue_found")  # anything else (error, timeout, blank) is inconclusive
+# Probe methods the lab recognizes per store kind.  They describe how a store is re-checked, not how to attack one.
+RESIDUE_PROBE_METHODS = {
+    "cache": ("cache_key_lookup", "identifier_lookup"),
+    "index": ("identifier_lookup", "canary_record_query"),
+    "embedding": ("vector_neighbor_check", "identifier_lookup"),
+    "ai_prompt_log": ("identifier_lookup",),
+    "ai_output": ("identifier_lookup",),
+    "memory": ("memory_recall_check", "identifier_lookup"),
+}
+
+# 35.9 / 34.6: when a downstream system can't be reached, retry on a defined schedule, then fall back.
+# Action statuses that belong to this path (see checks.gate_downstream):
+DOWNSTREAM_STATUSES = ("unavailable", "retrying", "escalated")
+DEFAULT_RETRY_POLICY = {
+    "max_attempts": 3,                                    # attempts logged before the fallback is due
+    "backoff_hours": [1, 4, 24],                          # documented wait before each retry (informational)
+    "fallback_types": ["manual_ticket", "escalate_owner", "vendor_escalation"],
+    "hold_required_for": ["delete", "opt_out"],           # keep the person suppressed so data isn't reprocessed meanwhile
+}
 
 # 35.12 evidence record
 EVIDENCE_FIELDS = [
     ("Request ID and type", "id"), ("Date received and channel", "received"), ("Deadline calculation", "intake.deadline_recorded"),
     ("Identity or authority checks", "verification"), ("Systems and vendors searched", "search.systems_searched"),
     ("Clarification", "clarification"), ("Decision rationale and exceptions", "decision"),
-    ("Actions: disclosed, corrected, deleted, withheld", "actions"), ("Vendor instructions and confirmations", "search.vendors_contacted"),
+    ("Actions: disclosed, corrected, deleted, withheld", "actions"),
+    ("Post-request AI residue probes", "residue_probes"), ("Vendor instructions and confirmations", "search.vendors_contacted"),
     ("Response date, method, content version", "delivery"), ("Appeal status and outcome", "appeal"),
     ("Unresolved limitations and corrective actions", "limitations"),
 ]
