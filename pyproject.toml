@@ -1,26 +1,33 @@
 [build-system]
-requires = ["setuptools>=61"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "privacy_rights_ops_lab"
-version = "0.0.1"
-description = "Scaffold: individual-rights and notice/consent operations lab (educational, not legal advice)."
+version = "0.1.0"
+description = "Individual-rights request operations audited as a workflow: intake, classification, matrix-based deadlines, proportionate verification, search across AI and vendor stores, exceptions, propagation, delivery, appeals and opt-out signals (educational, not legal advice)."
 readme = "README.md"
 requires-python = ">=3.10"
 license = "MIT"
 license-files = ["LICENSE"]
 authors = [{ name = "Golamreza Phnoni" }]
 dependencies = []
+keywords = ["privacy-rights", "dsar", "data-subject-requests", "opt-out", "global-privacy-control", "cipp-us"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7"]
+
+[project.scripts]
+rights-lab = "privacy_rights_ops_lab.cli:main"
 
 [project.urls]
 Homepage = "https://github.com/phnoniusa-sudo/privacy-rights-ops-lab"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+privacy_rights_ops_lab = ["data/*.json"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

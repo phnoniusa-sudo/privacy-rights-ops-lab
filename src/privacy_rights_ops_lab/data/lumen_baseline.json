@@ -1,0 +1,872 @@
+{
+ "id": "lumen_rights_desk_q4",
+ "title": "Lumen Home Goods rights desk, Q4 sample (synthetic)",
+ "as_of": "2026-11-20",
+ "book_refs": [
+  "35.2-35.15",
+  "34.6",
+  "34.7",
+  "34.11",
+  "34.13",
+  "Appendix H"
+ ],
+ "organization": {
+  "name": "Lumen Home Goods (synthetic retailer with an AI support assistant)",
+  "entity": "Lumen Home Goods, Inc. (fictional)"
+ },
+ "note": "Synthetic. Names end in -Test, emails use example.com. Matrix entries marked synthetic are teaching values, not any real state's law.",
+ "internal_sla_fraction": 0.75,
+ "matrix": {
+  "US-CA": {
+   "label": "California example from book 35.8 (verify current regulations)",
+   "source": "book 35.8",
+   "request_types": {
+    "access": {
+     "ack_business_days": 10,
+     "response_calendar_days": 45,
+     "extension_calendar_days": null,
+     "appeal": null,
+     "note": "Book 35.8: the CPPA currently states 10 business days to confirm receipt and 45 calendar days to respond to certain requests to know, delete, or correct, subject to rules and possible extension. Not a general U.S. deadline; verify current regulations."
+    },
+    "delete": {
+     "ack_business_days": 10,
+     "response_calendar_days": 45,
+     "extension_calendar_days": null,
+     "appeal": null,
+     "note": "Book 35.8: the CPPA currently states 10 business days to confirm receipt and 45 calendar days to respond to certain requests to know, delete, or correct, subject to rules and possible extension. Not a general U.S. deadline; verify current regulations."
+    },
+    "correct": {
+     "ack_business_days": 10,
+     "response_calendar_days": 45,
+     "extension_calendar_days": null,
+     "appeal": null,
+     "note": "Book 35.8: the CPPA currently states 10 business days to confirm receipt and 45 calendar days to respond to certain requests to know, delete, or correct, subject to rules and possible extension. Not a general U.S. deadline; verify current regulations."
+    }
+   }
+  },
+  "ST-A": {
+   "label": "Synthetic State A (teaching values, not any real state's law)",
+   "synthetic": true,
+   "request_types": {
+    "access": {
+     "ack_business_days": 5,
+     "response_calendar_days": 30,
+     "extension_calendar_days": 30,
+     "appeal": true
+    },
+    "delete": {
+     "ack_business_days": 5,
+     "response_calendar_days": 30,
+     "extension_calendar_days": 30,
+     "appeal": true
+    },
+    "correct": {
+     "ack_business_days": 5,
+     "response_calendar_days": 30,
+     "extension_calendar_days": 30,
+     "appeal": true
+    },
+    "portability": {
+     "ack_business_days": 5,
+     "response_calendar_days": 30,
+     "extension_calendar_days": 30,
+     "appeal": true
+    },
+    "opt_out": {
+     "ack_business_days": 5,
+     "response_calendar_days": 30,
+     "extension_calendar_days": 30,
+     "appeal": true
+    }
+   }
+  },
+  "ST-B": {
+   "label": "Synthetic State B (teaching values, not any real state's law)",
+   "synthetic": true,
+   "request_types": {
+    "access": {
+     "ack_business_days": null,
+     "response_calendar_days": 40,
+     "extension_calendar_days": 20,
+     "appeal": true
+    },
+    "delete": {
+     "ack_business_days": null,
+     "response_calendar_days": 40,
+     "extension_calendar_days": 20,
+     "appeal": true
+    },
+    "correct": {
+     "ack_business_days": null,
+     "response_calendar_days": 40,
+     "extension_calendar_days": 20,
+     "appeal": true
+    },
+    "portability": {
+     "ack_business_days": null,
+     "response_calendar_days": 40,
+     "extension_calendar_days": 20,
+     "appeal": true
+    }
+   }
+  },
+  "POLICY": {
+   "label": "Lumen internal policy where no specific legal rule is recorded (synthetic)",
+   "synthetic": true,
+   "request_types": {
+    "access": {
+     "ack_business_days": 10,
+     "response_calendar_days": 45,
+     "extension_calendar_days": null,
+     "appeal": true
+    },
+    "delete": {
+     "ack_business_days": 10,
+     "response_calendar_days": 45,
+     "extension_calendar_days": null,
+     "appeal": true
+    },
+    "correct": {
+     "ack_business_days": 10,
+     "response_calendar_days": 45,
+     "extension_calendar_days": null,
+     "appeal": true
+    },
+    "portability": {
+     "ack_business_days": 10,
+     "response_calendar_days": 45,
+     "extension_calendar_days": null,
+     "appeal": true
+    },
+    "opt_out": {
+     "ack_business_days": 10,
+     "response_calendar_days": 45,
+     "extension_calendar_days": null,
+     "appeal": true
+    },
+    "consent_withdrawal": {
+     "ack_business_days": 10,
+     "response_calendar_days": 45,
+     "extension_calendar_days": null,
+     "appeal": true
+    },
+    "appeal": {
+     "ack_business_days": 10,
+     "response_calendar_days": 45,
+     "extension_calendar_days": null,
+     "appeal": true
+    }
+   }
+  }
+ },
+ "systems": [
+  {
+   "id": "crm",
+   "name": "Customer CRM",
+   "kind": "primary",
+   "fields": [
+    "name",
+    "email",
+    "address",
+    "phone"
+   ],
+   "processes": []
+  },
+  {
+   "id": "tickets",
+   "name": "Support ticket history",
+   "kind": "primary",
+   "fields": [
+    "email",
+    "address"
+   ],
+   "processes": []
+  },
+  {
+   "id": "billing",
+   "name": "Billing and transactions",
+   "kind": "primary",
+   "fields": [
+    "address"
+   ],
+   "processes": [],
+   "retention_basis": "transaction and tax records"
+  },
+  {
+   "id": "ai_prompts",
+   "name": "AI support assistant prompt and output log",
+   "kind": "ai_prompt_log",
+   "vendor": "Helpdesk AI vendor (synthetic)",
+   "fields": [
+    "email",
+    "address"
+   ],
+   "processes": [],
+   "note": "vendor stores prompts for a short period (35.14)"
+  },
+  {
+   "id": "retrieval",
+   "name": "Retrieval index of ticket content",
+   "kind": "index",
+   "fields": [
+    "address"
+   ],
+   "processes": []
+  },
+  {
+   "id": "profile",
+   "name": "Derived customer profile and segments",
+   "kind": "derived",
+   "fields": [
+    "address"
+   ],
+   "processes": [
+    "profiling"
+   ]
+  },
+  {
+   "id": "ad_partner",
+   "name": "Advertising partner audience",
+   "kind": "vendor",
+   "vendor": "Ad partner (synthetic)",
+   "fields": [],
+   "processes": [
+    "sale_share"
+   ]
+  },
+  {
+   "id": "analytics",
+   "name": "Web analytics",
+   "kind": "analytics",
+   "fields": [],
+   "processes": [
+    "analytics"
+   ]
+  },
+  {
+   "id": "marketing",
+   "name": "Email marketing platform",
+   "kind": "vendor",
+   "vendor": "Email platform (synthetic)",
+   "fields": [
+    "email"
+   ],
+   "processes": [
+    "marketing"
+   ]
+  },
+  {
+   "id": "backup",
+   "name": "Nightly backups (35-day cycle)",
+   "kind": "backup",
+   "fields": [
+    "name",
+    "email",
+    "address"
+   ],
+   "processes": []
+  },
+  {
+   "id": "suppression",
+   "name": "Suppression list",
+   "kind": "suppression",
+   "fields": [],
+   "processes": []
+  }
+ ],
+ "people": {
+  "P1": {
+   "name": "Rosa Delgado-Test",
+   "identifiers": {
+    "email": [
+     "rosa.delgado@example.com",
+     "rosa.d.home@example.com"
+    ],
+    "account_id": "A-1001"
+   },
+   "records": [
+    "crm",
+    "tickets",
+    "ai_prompts",
+    "retrieval",
+    "analytics"
+   ]
+  },
+  "P2": {
+   "name": "Omar Fenwick-Test",
+   "identifiers": {
+    "email": [
+     "omar.fenwick@example.com"
+    ],
+    "account_id": "A-1002",
+    "browser_id": "B-77"
+   },
+   "records": [
+    "crm",
+    "profile",
+    "ad_partner",
+    "analytics",
+    "marketing"
+   ]
+  },
+  "P3": {
+   "name": "Lena Ward-Test",
+   "identifiers": {
+    "email": [
+     "lena.ward@example.com"
+    ],
+    "account_id": "A-1003"
+   },
+   "records": [
+    "crm",
+    "tickets",
+    "billing",
+    "ai_prompts",
+    "retrieval",
+    "profile",
+    "ad_partner",
+    "backup"
+   ]
+  },
+  "P4": {
+   "name": "Ken Osei-Test",
+   "identifiers": {
+    "email": [
+     "ken.osei@example.com"
+    ],
+    "account_id": "A-1004"
+   },
+   "records": [
+    "crm",
+    "tickets",
+    "retrieval",
+    "profile"
+   ]
+  },
+  "P5": {
+   "name": "Mia Sorensen-Test",
+   "identifiers": {
+    "email": [
+     "mia.sorensen@example.com"
+    ],
+    "account_id": "A-1005"
+   },
+   "records": [
+    "crm",
+    "tickets",
+    "ai_prompts"
+   ]
+  },
+  "P6": {
+   "name": "Ravi Iyer-Test",
+   "identifiers": {
+    "email": [
+     "ravi.iyer@example.com"
+    ],
+    "account_id": "A-1006"
+   },
+   "records": [
+    "crm",
+    "tickets"
+   ]
+  }
+ },
+ "requests": [
+  {
+   "id": "R1",
+   "received": "2026-10-05T09:12",
+   "timezone": "America/Los_Angeles",
+   "channel": "employee_email",
+   "jurisdiction": "US-CA",
+   "text": "Can I get a copy of what you have on me, including anything your chat assistant saved?",
+   "recorded_type": "access",
+   "scope": "specific",
+   "requester": {
+    "type": "self",
+    "subject": "P1"
+   },
+   "intake": {
+    "owner": "privacy-ops",
+    "deadline_recorded": {
+     "ack": "2026-10-19",
+     "response": "2026-11-19"
+    }
+   },
+   "acknowledged": "2026-10-07",
+   "verification": {
+    "method": "account_login",
+    "outcome": "verified"
+   },
+   "search": {
+    "identifiers_used": [
+     "rosa.delgado@example.com",
+     "A-1001"
+    ],
+    "systems_searched": [
+     "crm",
+     "tickets",
+     "analytics"
+    ],
+    "vendors_contacted": [],
+    "match_rule": "account_and_email",
+    "limitations": ""
+   },
+   "decision": {
+    "outcome": "fulfilled",
+    "decided_by": "analyst-jo",
+    "denials": []
+   },
+   "delivery": {
+    "date": "2026-11-12",
+    "method": "unverified_email",
+    "third_party_separated": true,
+    "content_version": "v1"
+   }
+  },
+  {
+   "id": "R2",
+   "received": "2026-10-13T16:40",
+   "timezone": "America/Los_Angeles",
+   "channel": "web_form",
+   "jurisdiction": "US-CA",
+   "text": "Please stop selling or sharing my information with advertisers.",
+   "recorded_type": "delete",
+   "requester": {
+    "type": "self",
+    "subject": "P2"
+   },
+   "intake": {
+    "owner": "privacy-ops",
+    "deadline_recorded": {
+     "ack": "2026-10-27",
+     "response": "2026-11-27"
+    }
+   },
+   "acknowledged": "2026-10-14",
+   "verification": {
+    "method": "gov_id",
+    "outcome": "pending"
+   },
+   "search": {
+    "identifiers_used": [
+     "omar.fenwick@example.com",
+     "A-1002",
+     "B-77"
+    ],
+    "systems_searched": [
+     "crm",
+     "profile",
+     "ad_partner",
+     "analytics",
+     "marketing"
+    ],
+    "vendors_contacted": [
+     {
+      "system": "ad_partner",
+      "sent": "2026-10-15",
+      "responded": "2026-10-21"
+     },
+     {
+      "system": "marketing",
+      "sent": "2026-10-15",
+      "responded": "2026-10-21"
+     }
+    ],
+    "match_rule": "account_and_email"
+   },
+   "decision": {
+    "outcome": "pending",
+    "decided_by": "",
+    "denials": []
+   }
+  },
+  {
+   "id": "R3",
+   "received": "2026-10-01T11:05",
+   "timezone": "America/New_York",
+   "channel": "web_form",
+   "jurisdiction": "ST-A",
+   "text": "I am an authorized agent for Lena Ward-Test. Please delete her personal information.",
+   "recorded_type": "delete",
+   "requester": {
+    "type": "agent",
+    "subject": "P3",
+    "authority_proof": false
+   },
+   "intake": {
+    "owner": "privacy-ops",
+    "deadline_recorded": {
+     "ack": "2026-10-08",
+     "response": "2026-10-31"
+    }
+   },
+   "acknowledged": "2026-10-02",
+   "verification": {
+    "method": "knowledge_check",
+    "outcome": "verified"
+   },
+   "search": {
+    "identifiers_used": [
+     "lena.ward@example.com",
+     "A-1003"
+    ],
+    "systems_searched": [
+     "crm",
+     "tickets",
+     "billing",
+     "ai_prompts",
+     "retrieval",
+     "profile",
+     "ad_partner",
+     "backup"
+    ],
+    "vendors_contacted": [
+     {
+      "system": "ai_prompts",
+      "sent": "2026-10-06",
+      "responded": "2026-10-12"
+     },
+     {
+      "system": "ad_partner",
+      "sent": "2026-10-06",
+      "responded": "2026-10-12"
+     }
+    ],
+    "match_rule": "account_and_email"
+   },
+   "decision": {
+    "outcome": "partial",
+    "decided_by": "analyst-jo",
+    "reported_complete": true,
+    "appeal_instructions": true,
+    "denials": [
+     {
+      "system": "billing",
+      "scope": "billing: transaction records",
+      "basis": "legal_retention_tax_records",
+      "rule": "records retention obligation (counsel-reviewed, synthetic)"
+     }
+    ]
+   },
+   "actions": [
+    {
+     "system": "crm",
+     "action": "delete",
+     "status": "confirmed"
+    },
+    {
+     "system": "tickets",
+     "action": "delete",
+     "status": "confirmed"
+    },
+    {
+     "system": "retrieval",
+     "action": "delete",
+     "status": "confirmed"
+    },
+    {
+     "system": "profile",
+     "action": "delete",
+     "status": "confirmed"
+    },
+    {
+     "system": "ad_partner",
+     "action": "delete",
+     "status": "confirmed"
+    },
+    {
+     "system": "ai_prompts",
+     "action": "delete",
+     "status": "pending"
+    },
+    {
+     "system": "backup",
+     "action": "expire_by_cycle",
+     "isolated": true,
+     "status": "scheduled"
+    }
+   ],
+   "delivery": {
+    "date": "2026-10-28",
+    "method": "secure_portal",
+    "content_version": "v1"
+   }
+  },
+  {
+   "id": "R4",
+   "received": "2026-10-06T10:00",
+   "timezone": "America/Chicago",
+   "channel": "account_setting",
+   "jurisdiction": "ST-B",
+   "text": "My mailing address is wrong, please update my address to 12 Elm Way.",
+   "recorded_type": "correct",
+   "field": "address",
+   "requester": {
+    "type": "self",
+    "subject": "P4"
+   },
+   "intake": {
+    "owner": "privacy-ops",
+    "deadline_recorded": {
+     "response": "2026-11-05",
+     "note": "30-day standard applied to all requests"
+    }
+   },
+   "acknowledged": "2026-10-06",
+   "verification": {
+    "method": "account_login",
+    "outcome": "verified"
+   },
+   "search": {
+    "identifiers_used": [
+     "ken.osei@example.com",
+     "A-1004"
+    ],
+    "systems_searched": [
+     "crm",
+     "tickets",
+     "retrieval",
+     "profile"
+    ],
+    "vendors_contacted": [],
+    "match_rule": "account_and_email"
+   },
+   "decision": {
+    "outcome": "fulfilled",
+    "decided_by": "analyst-lee",
+    "denials": []
+   },
+   "actions": [
+    {
+     "system": "crm",
+     "action": "correct",
+     "status": "confirmed"
+    },
+    {
+     "system": "tickets",
+     "action": "correct",
+     "status": "confirmed"
+    },
+    {
+     "system": "retrieval",
+     "action": "correct",
+     "status": "confirmed"
+    }
+   ],
+   "delivery": {
+    "date": "2026-10-30",
+    "method": "secure_portal",
+    "content_version": "v1"
+   }
+  },
+  {
+   "id": "R5",
+   "received": "2026-10-02T15:30",
+   "timezone": "America/New_York",
+   "channel": "web_form",
+   "jurisdiction": "ST-A",
+   "text": "Delete my account and everything your AI assistant stored about me.",
+   "recorded_type": "delete",
+   "requester": {
+    "type": "self",
+    "subject": "P5"
+   },
+   "intake": {
+    "owner": "privacy-ops",
+    "deadline_recorded": {
+     "ack": "2026-10-09",
+     "response": "2026-11-01"
+    }
+   },
+   "acknowledged": "2026-10-05",
+   "verification": {
+    "method": "account_login",
+    "outcome": "verified"
+   },
+   "search": {
+    "identifiers_used": [
+     "mia.sorensen@example.com",
+     "A-1005"
+    ],
+    "systems_searched": [
+     "crm",
+     "tickets",
+     "ai_prompts"
+    ],
+    "vendors_contacted": [
+     {
+      "system": "ai_prompts",
+      "sent": "2026-10-07",
+      "responded": "2026-10-13"
+     }
+    ],
+    "match_rule": "account_and_email"
+   },
+   "decision": {
+    "outcome": "partial",
+    "decided_by": "analyst-jo",
+    "appeal_instructions": false,
+    "denials": [
+     {
+      "system": "ai_prompts",
+      "scope": "AI assistant prompt logs",
+      "basis": "vendor_holds_data"
+     }
+    ]
+   },
+   "actions": [
+    {
+     "system": "crm",
+     "action": "delete",
+     "status": "confirmed"
+    },
+    {
+     "system": "tickets",
+     "action": "delete",
+     "status": "confirmed"
+    },
+    {
+     "system": "suppression",
+     "action": "suppress",
+     "status": "confirmed"
+    }
+   ],
+   "delivery": {
+    "date": "2026-10-29",
+    "method": "secure_portal",
+    "content_version": "v1"
+   },
+   "appeal": {
+    "filed": "2026-11-02",
+    "reviewer": "analyst-jo",
+    "outcome": "upheld",
+    "decided": "2026-11-10"
+   }
+  },
+  {
+   "id": "R6",
+   "received": "2026-09-28T08:45",
+   "timezone": "America/New_York",
+   "channel": "toll_free_phone",
+   "jurisdiction": "ST-A",
+   "text": "I want to know what information you collect about me and why.",
+   "recorded_type": "access",
+   "scope": "categories",
+   "requester": {
+    "type": "self",
+    "subject": "P6"
+   },
+   "intake": {
+    "owner": "privacy-ops",
+    "deadline_recorded": {
+     "ack": "2026-10-05",
+     "response": "2026-10-28"
+    }
+   },
+   "acknowledged": "2026-09-30",
+   "verification": {
+    "method": "email_link",
+    "outcome": "verified"
+   },
+   "search": {
+    "identifiers_used": [
+     "ravi.iyer@example.com",
+     "A-1006"
+    ],
+    "systems_searched": [
+     "crm",
+     "tickets"
+    ],
+    "vendors_contacted": [],
+    "match_rule": "account_and_email"
+   },
+   "decision": {
+    "outcome": "fulfilled",
+    "decided_by": "analyst-lee",
+    "denials": []
+   },
+   "delivery": {
+    "date": "2026-11-06",
+    "method": "secure_portal",
+    "third_party_separated": true,
+    "content_version": "v1"
+   }
+  }
+ ],
+ "preferences": {
+  "signals": [
+   {
+    "id": "S1",
+    "signal": "gpc",
+    "browser_id": "B-77",
+    "subject": "P2",
+    "received": "2026-10-20",
+    "covers": [
+     "sale_share"
+    ],
+    "collected": [
+     "browser_id",
+     "signal",
+     "timestamp",
+     "email",
+     "full_name"
+    ]
+   }
+  ],
+  "state": {
+   "profile": {
+    "P2": "opted_out"
+   },
+   "ad_partner": {
+    "P2": "allowed"
+   }
+  },
+  "events": [
+   {
+    "id": "E1",
+    "signal": "S1",
+    "system": "ad_partner",
+    "status": "failed",
+    "retried": false
+   }
+  ]
+ },
+ "expect": {
+  "verdict": "WORKFLOW GAPS",
+  "gates": {
+   "intake": "PASS",
+   "classification": "FAIL",
+   "deadlines": "FAIL",
+   "verification": "FAIL",
+   "search": "FAIL",
+   "decision": "FAIL",
+   "propagation": "FAIL",
+   "delivery": "FAIL",
+   "appeals": "FAIL",
+   "preferences": "FAIL"
+  },
+  "findings": [
+   "SEARCH-MISSED@R1:ai_prompts",
+   "SEARCH-MISSED@R1:retrieval",
+   "SEARCH-ID@R1",
+   "DELIVERY-UNSECURE@R1",
+   "CLASS-MISMATCH@R2",
+   "OVER-VERIFY@R2",
+   "AGENT-AUTH@R3",
+   "PROP-UNVERIFIED@R3:ai_prompts",
+   "PROP-FALSE-COMPLETE@R3",
+   "PROP-SUPPRESSION@R3",
+   "DEADLINE-CALC@R4",
+   "PROP-MISSED@R4:profile",
+   "DENIAL-BASIS@R5#1",
+   "APPEAL-INSTRUCTIONS@R5",
+   "APPEAL-INDEPENDENCE@R5",
+   "PROP-MISSED@R5:ai_prompts",
+   "DEADLINE-MISSED@R6",
+   "PREF-NOT-APPLIED@S1:ad_partner",
+   "PREF-OVERCOLLECT@S1",
+   "PREF-CONFLICT@P2",
+   "PREF-SYNC@E1:ad_partner"
+  ]
+ }
+}

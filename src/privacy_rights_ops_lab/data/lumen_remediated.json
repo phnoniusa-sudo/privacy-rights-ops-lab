@@ -1,0 +1,127 @@
+{
+ "extends": "lumen_baseline",
+ "id": "lumen_rights_desk_q4_remediated",
+ "title": "Lumen Home Goods rights desk, after remediation (synthetic)",
+ "patch": {
+  "set": {
+   "requests.0.search.identifiers_used": [
+    "rosa.delgado@example.com",
+    "rosa.d.home@example.com",
+    "A-1001"
+   ],
+   "requests.0.search.systems_searched": [
+    "crm",
+    "tickets",
+    "ai_prompts",
+    "retrieval",
+    "analytics"
+   ],
+   "requests.0.search.vendors_contacted": [
+    {
+     "system": "ai_prompts",
+     "sent": "2026-10-08",
+     "responded": "2026-10-15"
+    }
+   ],
+   "requests.0.delivery.method": "secure_portal",
+   "requests.1.recorded_type": "opt_out",
+   "requests.1.verification": {
+    "method": "none",
+    "outcome": "not required for an opt-out"
+   },
+   "requests.1.decision": {
+    "outcome": "fulfilled",
+    "decided_by": "analyst-lee",
+    "denials": []
+   },
+   "requests.1.actions": [
+    {
+     "system": "ad_partner",
+     "action": "opt_out",
+     "status": "confirmed"
+    },
+    {
+     "system": "suppression",
+     "action": "suppress",
+     "status": "confirmed"
+    }
+   ],
+   "requests.1.delivery": {
+    "date": "2026-10-21",
+    "method": "verified_email_encrypted",
+    "content_version": "v1"
+   },
+   "requests.2.requester.authority_proof": true,
+   "requests.2.actions.5.status": "confirmed",
+   "requests.2.appeal": {
+    "filed": "2026-11-03",
+    "reviewer": "privacy-lead-sam",
+    "outcome": "upheld: retention exception confirmed for transaction records only",
+    "decided": "2026-11-12"
+   },
+   "requests.3.intake.deadline_recorded": {
+    "response": "2026-11-15"
+   },
+   "requests.4.decision": {
+    "outcome": "fulfilled",
+    "decided_by": "analyst-jo",
+    "denials": []
+   },
+   "requests.4.appeal": null,
+   "requests.5.delivery.date": "2026-10-23",
+   "preferences.signals.0.collected": [
+    "browser_id",
+    "signal",
+    "timestamp"
+   ],
+   "preferences.state.ad_partner.P2": "opted_out",
+   "preferences.events.0": {
+    "id": "E1",
+    "signal": "S1",
+    "system": "ad_partner",
+    "status": "completed",
+    "retried": true
+   }
+  },
+  "append": {
+   "requests.2.actions": [
+    {
+     "system": "suppression",
+     "action": "suppress",
+     "status": "confirmed"
+    }
+   ],
+   "requests.3.actions": [
+    {
+     "system": "profile",
+     "action": "correct",
+     "status": "confirmed"
+    }
+   ],
+   "requests.4.actions": [
+    {
+     "system": "ai_prompts",
+     "action": "delete",
+     "status": "confirmed",
+     "evidence": "vendor deletion confirmation 2026-10-20"
+    }
+   ]
+  }
+ },
+ "expect": {
+  "verdict": "WORKFLOW SOUND",
+  "gates": {
+   "intake": "PASS",
+   "classification": "PASS",
+   "deadlines": "PASS",
+   "verification": "PASS",
+   "search": "PASS",
+   "decision": "PASS",
+   "propagation": "PASS",
+   "delivery": "PASS",
+   "appeals": "PASS",
+   "preferences": "PASS"
+  },
+  "findings": []
+ }
+}
